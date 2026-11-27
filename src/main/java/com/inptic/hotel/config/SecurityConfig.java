@@ -33,6 +33,7 @@ public class SecurityConfig {
                 .requestMatchers("/clients/**", "/reservations/**", "/sejours/**", "/factures/**")
                     .hasAnyRole("DIRECTEUR", "RECEPTIONNISTE")
                 .requestMatchers("/tableau-de-bord").hasAnyRole("DIRECTEUR", "RECEPTIONNISTE")
+                .requestMatchers("/journal").hasRole("DIRECTEUR")
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form

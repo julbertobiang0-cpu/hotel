@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : 127.0.0.1:3307
--- Généré le : ven. 27 nov. 2026 à 23:16
+-- Généré le : sam. 28 nov. 2026 à 00:28
 -- Version du serveur : 10.4.32-MariaDB
 -- Version de PHP : 8.2.12
 
@@ -44,7 +44,7 @@ INSERT INTO `chambre` (`id`, `etage`, `numero`, `statut`, `type_chambre_id`) VAL
 (2, 0, '102', 'A_NETTOYER', 1),
 (3, 3, '103', 'LIBRE', 1),
 (4, 3, '104', 'LIBRE', 1),
-(5, 3, '105', 'LIBRE', 1);
+(5, 3, '105', 'A_NETTOYER', 1);
 
 -- --------------------------------------------------------
 
@@ -96,7 +96,34 @@ CREATE TABLE `facture` (
 
 INSERT INTO `facture` (`id`, `acompte_verse`, `date_emission`, `montant_hebergement`, `montant_services`, `numero`, `reste_a_payer`, `statut`, `total`, `sejour_id`) VALUES
 (1, 332250.00, '2026-11-27 01:12:43.000000', 1107500.00, 8000.00, 'FAC-2026-0001', 783250.00, 'PAYEE', 1115500.00, 1),
-(2, 322500.00, '2026-11-27 16:15:58.000000', 1075000.00, 14000.00, 'FAC-2026-0002', 766500.00, 'PAYEE', 1089000.00, 2);
+(2, 322500.00, '2026-11-27 16:15:58.000000', 1075000.00, 14000.00, 'FAC-2026-0002', 766500.00, 'PAYEE', 1089000.00, 2),
+(3, 22500.00, '2026-11-27 23:15:07.000000', 75000.00, 3000.00, 'FAC-2026-0003', 55500.00, 'PAYEE', 78000.00, 3);
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `journal_action`
+--
+
+CREATE TABLE `journal_action` (
+  `id` bigint(20) NOT NULL,
+  `action` varchar(255) NOT NULL,
+  `date_action` datetime(6) NOT NULL,
+  `detail` varchar(500) DEFAULT NULL,
+  `utilisateur` varchar(255) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `journal_action`
+--
+
+INSERT INTO `journal_action` (`id`, `action`, `date_action`, `detail`, `utilisateur`) VALUES
+(1, 'RESERVATION_CREEE', '2026-11-27 23:14:18.000000', 'Réservation n°4 du 2026-11-28 au 2026-11-30', 'reception'),
+(2, 'CHECK_IN', '2026-11-27 23:14:39.000000', 'Séjour n°3', 'reception'),
+(3, 'SERVICE_AJOUTE', '2026-11-27 23:14:58.000000', 'Séjour n°3, service n°1, quantité 1', 'reception'),
+(4, 'CHECK_OUT', '2026-11-27 23:15:07.000000', 'Facture FAC-2026-0003, total 78000.00 FCFA', 'reception'),
+(5, 'FACTURE_PAYEE', '2026-11-27 23:15:12.000000', 'Facture n°3', 'reception'),
+(6, 'RESERVATION_ANNULEE', '2026-11-27 23:19:48.000000', 'Réservation n°1', 'directeur');
 
 -- --------------------------------------------------------
 
@@ -122,9 +149,10 @@ CREATE TABLE `reservation` (
 --
 
 INSERT INTO `reservation` (`id`, `acompte`, `date_arrivee`, `date_creation`, `date_depart`, `montant_total`, `nb_personnes`, `statut`, `chambre_id`, `client_id`) VALUES
-(1, 2852250.00, '2026-12-12', '2026-11-26 20:25:31.000000', '2027-12-12', 9507500.00, 1, 'CONFIRMEE', 3, 3),
+(1, 2852250.00, '2026-12-12', '2026-11-26 20:25:31.000000', '2027-12-12', 9507500.00, 1, 'ANNULEE', 3, 3),
 (2, 332250.00, '2026-11-27', '2026-11-27 01:07:58.000000', '2027-01-01', 1107500.00, 2, 'TERMINEE', 1, 2),
-(3, 322500.00, '2026-11-27', '2026-11-27 16:15:27.000000', '2026-12-31', 1075000.00, 2, 'TERMINEE', 2, 1);
+(3, 322500.00, '2026-11-27', '2026-11-27 16:15:27.000000', '2026-12-31', 1075000.00, 2, 'TERMINEE', 2, 1),
+(4, 22500.00, '2026-11-28', '2026-11-27 23:14:18.000000', '2026-11-30', 75000.00, 2, 'TERMINEE', 5, 4);
 
 -- --------------------------------------------------------
 
@@ -167,7 +195,8 @@ CREATE TABLE `sejour` (
 
 INSERT INTO `sejour` (`id`, `date_check_in`, `date_check_out`, `reservation_id`) VALUES
 (1, '2026-11-27 01:11:02.000000', '2026-11-27 01:12:43.000000', 2),
-(2, '2026-11-27 16:15:33.000000', '2026-11-27 16:15:58.000000', 3);
+(2, '2026-11-27 16:15:33.000000', '2026-11-27 16:15:58.000000', 3),
+(3, '2026-11-27 23:14:39.000000', '2026-11-27 23:15:07.000000', 4);
 
 -- --------------------------------------------------------
 
@@ -216,7 +245,8 @@ INSERT INTO `service_consomme` (`id`, `date_conso`, `prix_unitaire`, `quantite`,
 (1, '2026-11-27 01:12:10.000000', 3000.00, 2, 1, 1),
 (2, '2026-11-27 01:12:22.000000', 2000.00, 1, 1, 3),
 (3, '2026-11-27 16:15:41.000000', 8000.00, 1, 2, 2),
-(4, '2026-11-27 16:15:53.000000', 3000.00, 2, 2, 1);
+(4, '2026-11-27 16:15:53.000000', 3000.00, 2, 2, 1),
+(5, '2026-11-27 23:14:57.000000', 3000.00, 1, 3, 1);
 
 -- --------------------------------------------------------
 
@@ -291,6 +321,12 @@ ALTER TABLE `facture`
   ADD UNIQUE KEY `UKsh4ic8rj0iluqcdnm7v6ug1qk` (`sejour_id`);
 
 --
+-- Index pour la table `journal_action`
+--
+ALTER TABLE `journal_action`
+  ADD PRIMARY KEY (`id`);
+
+--
 -- Index pour la table `reservation`
 --
 ALTER TABLE `reservation`
@@ -360,13 +396,19 @@ ALTER TABLE `client`
 -- AUTO_INCREMENT pour la table `facture`
 --
 ALTER TABLE `facture`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT pour la table `journal_action`
+--
+ALTER TABLE `journal_action`
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT pour la table `reservation`
 --
 ALTER TABLE `reservation`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT pour la table `saison`
@@ -378,7 +420,7 @@ ALTER TABLE `saison`
 -- AUTO_INCREMENT pour la table `sejour`
 --
 ALTER TABLE `sejour`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT pour la table `service_annexe`
@@ -390,7 +432,7 @@ ALTER TABLE `service_annexe`
 -- AUTO_INCREMENT pour la table `service_consomme`
 --
 ALTER TABLE `service_consomme`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT pour la table `type_chambre`

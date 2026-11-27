@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Réservations')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Réservations</h2>
+        <a th:href="@{/reservations/nouvelle}" class="btn btn-primary">+ Nouvelle réservation</a>
+    </div>
+
+    <div th:if="${succes}" class="alert alert-success" th:text="${succes}"></div>
+    <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}"></div>
+
+    <form th:action="@{/reservations}" method="get" class="row g-2 mb-3">
+        <div class="col-auto">
+            <select name="statut" class="form-select">
+                <option value="">Tous les statuts</option>
+                <option th:each="s : ${statuts}" th:value="${s}" th:text="${s}"
+                        th:selected="${statut == s}"></option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary">Filtrer</button>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead class="table-dark">
+            <tr>
+                <th>N°</th><th>Client</th><th>Chambre</th><th>Arrivée</th><th>Départ</th>
+                <th>Nuits</th><th>Total</th><th>Acompte</th><th>Statut</th><th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${reservations.content}">
+                <td th:text="${r.id}"></td>
+                <td th:text="${r.client.nom + ' ' + r.client.prenom}"></td>
+                <td th:text="${r.chambre.numero}"></td>
+                <td th:text="${#temporals.format(r.dateArrivee, 'dd/MM/yyyy')}"></td>
+                <td th:text="${#temporals.format(r.dateDepart, 'dd/MM/yyyy')}"></td>
+                <td th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(r.dateArrivee, r.dateDepart)}"></td>
+                <td th:text="${#numbers.formatDecimal(r.montantTotal, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></td>
+                <td th:text="${#numbers.formatDecimal(r.acompte, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${r.statut.name() == 'CONFIRMEE'} ? 'bg-primary' : (${r.statut.name() == 'EN_COURS'} ? 'bg-success' : (${r.statut.name() == 'TERMINEE'} ? 'bg-secondary' : 'bg-danger'))"
+                          th:text="${r.statut}"></span>
+                </td>
+                <td>
+                    <form th:if="${r.statut.name() == 'CONFIRMEE'}"
+                          th:action="@{/sejours/checkin/{id}(id=${r.id})}" method="post" class="d-inline"
+                          onsubmit="return confirm('Confirmer le check-in de ce client ?');">
+                        <button type="submit" class="btn btn-sm btn-success">Check-in</button>
+                    </form>
+                    <a th:if="${r.statut.name() == 'EN_COURS' or r.statut.name() == 'TERMINEE'}"
+                       th:href="@{/sejours/reservation/{id}(id=${r.id})}" class="btn btn-sm btn-info">Séjour</a>
+                    <form th:if="${r.statut.name() == 'CONFIRMEE'}"
+                          th:action="@{/reservations/{id}/annuler(id=${r.id})}" method="post" class="d-inline"
+                          onsubmit="return confirm('Voulez-vous vraiment annuler cette réservation ?');">
+                        <button type="submit" class="btn btn-sm btn-danger">Annuler</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${reservations.empty}">
+                <td colspan="10" class="text-center text-muted">Aucune réservation.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav th:if="${reservations.totalPages > 1}">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${reservations.first} ? 'disabled'">
+                <a class="page-link" th:href="@{/reservations(page=${reservations.number - 1}, statut=${statut})}">Précédent</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, reservations.totalPages - 1)}"
+                th:classappend="${i == reservations.number} ? 'active'">
+                <a class="page-link" th:href="@{/reservations(page=${i}, statut=${statut})}" th:text="${i + 1}"></a>
+            </li>
+            <li class="page-item" th:classappend="${reservations.last} ? 'disabled'">
+                <a class="page-link" th:href="@{/reservations(page=${reservations.number + 1}, statut=${statut})}">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

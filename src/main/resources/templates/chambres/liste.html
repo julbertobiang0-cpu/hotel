@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Chambres')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Chambres</h2>
+        <a th:href="@{/chambres/nouveau}" class="btn btn-primary">+ Nouvelle chambre</a>
+    </div>
+
+    <div th:if="${succes}" class="alert alert-success" th:text="${succes}"></div>
+    <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}"></div>
+
+    <form th:action="@{/chambres}" method="get" class="row g-2 mb-3">
+        <div class="col-auto">
+            <input type="text" name="q" th:value="${q}" class="form-control"
+                   placeholder="Numéro ou type de chambre">
+        </div>
+        <div class="col-auto">
+            <select name="statut" class="form-select">
+                <option value="">Tous les statuts</option>
+                <option th:each="s : ${statuts}" th:value="${s}" th:text="${s}"
+                        th:selected="${statut == s}"></option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary">Rechercher</button>
+        </div>
+    </form>
+
+    <table class="table table-striped align-middle">
+        <thead class="table-dark">
+        <tr>
+            <th>Numéro</th><th>Étage</th><th>Type</th><th>Prix / nuit</th><th>Statut</th><th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${chambres.content}">
+            <td th:text="${c.numero}"></td>
+            <td th:text="${c.etage}"></td>
+            <td th:text="${c.typeChambre.libelle}"></td>
+            <td th:text="${#numbers.formatDecimal(c.typeChambre.prixBase, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></td>
+            <td>
+                <span class="badge"
+                      th:classappend="${c.statut.name() == 'LIBRE'} ? 'bg-success' : (${c.statut.name() == 'OCCUPEE'} ? 'bg-danger' : (${c.statut.name() == 'A_NETTOYER'} ? 'bg-warning text-dark' : 'bg-secondary'))"
+                      th:text="${c.statut}"></span>
+            </td>
+            <td>
+                <a th:href="@{/chambres/{id}/modifier(id=${c.id})}" class="btn btn-sm btn-warning">Modifier</a>
+                <form th:action="@{/chambres/{id}/supprimer(id=${c.id})}" method="post" class="d-inline"
+                      onsubmit="return confirm('Voulez-vous vraiment supprimer cette chambre ?');">
+                    <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${chambres.empty}">
+            <td colspan="6" class="text-center text-muted">Aucune chambre trouvée.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav th:if="${chambres.totalPages > 1}">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${chambres.first} ? 'disabled'">
+                <a class="page-link" th:href="@{/chambres(page=${chambres.number - 1}, q=${q}, statut=${statut})}">Précédent</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, chambres.totalPages - 1)}"
+                th:classappend="${i == chambres.number} ? 'active'">
+                <a class="page-link" th:href="@{/chambres(page=${i}, q=${q}, statut=${statut})}" th:text="${i + 1}"></a>
+            </li>
+            <li class="page-item" th:classappend="${chambres.last} ? 'disabled'">
+                <a class="page-link" th:href="@{/chambres(page=${chambres.number + 1}, q=${q}, statut=${statut})}">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

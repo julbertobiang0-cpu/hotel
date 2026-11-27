@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Clients')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Clients</h2>
+        <a th:href="@{/clients/nouveau}" class="btn btn-primary">+ Nouveau client</a>
+    </div>
+
+    <div th:if="${succes}" class="alert alert-success" th:text="${succes}"></div>
+    <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}"></div>
+
+    <!-- Recherche -->
+    <form th:action="@{/clients}" method="get" class="row g-2 mb-3">
+        <div class="col-auto">
+            <input type="text" name="q" th:value="${q}" class="form-control"
+                   placeholder="Nom, prénom ou téléphone">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-secondary">Rechercher</button>
+        </div>
+    </form>
+
+    <!-- Tableau -->
+    <table class="table table-striped align-middle">
+        <thead class="table-dark">
+        <tr>
+            <th>Nom</th><th>Prénom</th><th>Téléphone</th><th>E-mail</th><th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${clients.content}">
+            <td th:text="${c.nom}"></td>
+            <td th:text="${c.prenom}"></td>
+            <td th:text="${c.telephone}"></td>
+            <td th:text="${c.email}"></td>
+            <td>
+                <a th:href="@{/clients/{id}/modifier(id=${c.id})}" class="btn btn-sm btn-warning">Modifier</a>
+                <form th:action="@{/clients/{id}/supprimer(id=${c.id})}" method="post" class="d-inline"
+                      onsubmit="return confirm('Voulez-vous vraiment supprimer ce client ?');">
+                    <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${clients.empty}">
+            <td colspan="5" class="text-center text-muted">Aucun client trouvé.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <nav th:if="${clients.totalPages > 1}">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${clients.first} ? 'disabled'">
+                <a class="page-link" th:href="@{/clients(page=${clients.number - 1}, q=${q})}">Précédent</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, clients.totalPages - 1)}"
+                th:classappend="${i == clients.number} ? 'active'">
+                <a class="page-link" th:href="@{/clients(page=${i}, q=${q})}" th:text="${i + 1}"></a>
+            </li>
+            <li class="page-item" th:classappend="${clients.last} ? 'disabled'">
+                <a class="page-link" th:href="@{/clients(page=${clients.number + 1}, q=${q})}">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

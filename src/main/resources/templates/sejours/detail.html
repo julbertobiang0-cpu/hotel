@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Séjour')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Séjour n°<span th:text="${sejour.id}"></span></h2>
+        <span class="badge fs-6" th:classappend="${sejour.dateCheckOut == null} ? 'bg-success' : 'bg-secondary'"
+              th:text="${sejour.dateCheckOut == null} ? 'En cours' : 'Terminé'"></span>
+    </div>
+
+    <div th:if="${succes}" class="alert alert-success" th:text="${succes}"></div>
+    <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}"></div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-1"><strong>Client :</strong>
+                        <span th:text="${sejour.reservation.client.nom + ' ' + sejour.reservation.client.prenom}"></span></p>
+                    <p class="mb-1"><strong>Téléphone :</strong>
+                        <span th:text="${sejour.reservation.client.telephone}"></span></p>
+                    <p class="mb-1"><strong>Chambre :</strong>
+                        <span th:text="${sejour.reservation.chambre.numero + ' (' + sejour.reservation.chambre.typeChambre.libelle + ')'}"></span></p>
+                </div>
+                <div class="col-md-6">
+                    <p class="mb-1"><strong>Séjour prévu :</strong>
+                        <span th:text="${#temporals.format(sejour.reservation.dateArrivee, 'dd/MM/yyyy') + ' → ' + #temporals.format(sejour.reservation.dateDepart, 'dd/MM/yyyy')}"></span>
+                        (<span th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(sejour.reservation.dateArrivee, sejour.reservation.dateDepart)}"></span> nuit(s))</p>
+                    <p class="mb-1"><strong>Hébergement :</strong>
+                        <span th:text="${#numbers.formatDecimal(sejour.reservation.montantTotal, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></span></p>
+                    <p class="mb-1"><strong>Acompte versé :</strong>
+                        <span th:text="${#numbers.formatDecimal(sejour.reservation.acompte, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4>Services consommés</h4>
+    <table class="table table-sm align-middle">
+        <thead class="table-light">
+        <tr><th>Date</th><th>Service</th><th>Quantité</th><th>Prix unitaire</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${consommations}">
+            <td th:text="${#temporals.format(c.dateConso, 'dd/MM/yyyy HH:mm')}"></td>
+            <td th:text="${c.service.libelle}"></td>
+            <td th:text="${c.quantite}"></td>
+            <td th:text="${#numbers.formatDecimal(c.prixUnitaire, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></td>
+            <td th:text="${#numbers.formatDecimal(c.totalLigne, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(consommations)}">
+            <td colspan="5" class="text-center text-muted">Aucun service consommé.</td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr>
+            <th colspan="4" class="text-end">Total services</th>
+            <th th:text="${#numbers.formatDecimal(totalServices, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></th>
+        </tr>
+        </tfoot>
+    </table>
+
+    <!-- Ajout d'un service : seulement si le séjour est en cours -->
+    <form th:if="${sejour.dateCheckOut == null}" th:action="@{/sejours/{id}/services(id=${sejour.id})}"
+          method="post" class="row g-2 mb-4">
+        <div class="col-md-5">
+            <select name="serviceId" class="form-select" required>
+                <option value="">-- Choisir un service --</option>
+                <option th:each="sv : ${services}" th:value="${sv.id}"
+                        th:text="${sv.libelle + ' - ' + #numbers.formatDecimal(sv.prix, 0, 'WHITESPACE', 0, 'POINT') + ' FCFA'}"></option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="quantite" min="1" value="1" class="form-control" required>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">Ajouter au séjour</button>
+        </div>
+    </form>
+
+    <div class="d-flex gap-2">
+        <form th:if="${sejour.dateCheckOut == null}" th:action="@{/sejours/{id}/checkout(id=${sejour.id})}"
+              method="post" onsubmit="return confirm('Confirmer le check-out et générer la facture ?');">
+            <button type="submit" class="btn btn-success">Faire le check-out</button>
+        </form>
+        <a th:if="${factureId != null}" th:href="@{/factures/{id}(id=${factureId})}" class="btn btn-info">Voir la facture</a>
+        <a th:href="@{/sejours}" class="btn btn-secondary">Retour</a>
+    </div>
+</div>
+</body>
+</html>

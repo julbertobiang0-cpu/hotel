@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Client')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4" style="max-width: 600px;">
+    <h2 th:text="${client.id == null} ? 'Nouveau client' : 'Modifier le client'"></h2>
+
+    <form th:action="@{/clients}" th:object="${client}" method="post">
+        <input type="hidden" th:field="*{id}">
+
+        <div class="mb-3">
+            <label class="form-label">Nom</label>
+            <input type="text" th:field="*{nom}" class="form-control"
+                   th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{nom}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Prénom</label>
+            <input type="text" th:field="*{prenom}" class="form-control"
+                   th:classappend="${#fields.hasErrors('prenom')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{prenom}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Téléphone</label>
+            <input type="text" th:field="*{telephone}" class="form-control"
+                   th:classappend="${#fields.hasErrors('telephone')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{telephone}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">E-mail</label>
+            <input type="text" th:field="*{email}" class="form-control"
+                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{email}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Pièce d'identité</label>
+            <input type="text" th:field="*{pieceIdentite}" class="form-control">
+        </div>
+
+        <button type="submit" class="btn btn-success">Enregistrer</button>
+        <a th:href="@{/clients}" class="btn btn-secondary">Annuler</a>
+    </form>
+</div>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Séjours')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4">
+    <h2>Séjours</h2>
+
+    <div th:if="${succes}" class="alert alert-success" th:text="${succes}"></div>
+    <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}"></div>
+
+    <table class="table table-striped align-middle">
+        <thead class="table-dark">
+        <tr>
+            <th>N°</th><th>Client</th><th>Chambre</th><th>Check-in</th><th>Check-out</th><th>Statut</th><th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="s : ${sejours}">
+            <td th:text="${s.id}"></td>
+            <td th:text="${s.reservation.client.nom + ' ' + s.reservation.client.prenom}"></td>
+            <td th:text="${s.reservation.chambre.numero}"></td>
+            <td th:text="${#temporals.format(s.dateCheckIn, 'dd/MM/yyyy HH:mm')}"></td>
+            <td th:text="${s.dateCheckOut != null} ? ${#temporals.format(s.dateCheckOut, 'dd/MM/yyyy HH:mm')} : '-'"></td>
+            <td>
+                <span class="badge" th:classappend="${s.dateCheckOut == null} ? 'bg-success' : 'bg-secondary'"
+                      th:text="${s.dateCheckOut == null} ? 'En cours' : 'Terminé'"></span>
+            </td>
+            <td><a th:href="@{/sejours/{id}(id=${s.id})}" class="btn btn-sm btn-info">Ouvrir</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(sejours)}">
+            <td colspan="7" class="text-center text-muted">Aucun séjour.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

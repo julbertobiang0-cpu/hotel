@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Services annexes')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4">
+    <h2>Services annexes</h2>
+
+    <div th:if="${succes}" class="alert alert-success" th:text="${succes}"></div>
+    <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}"></div>
+
+    <form th:action="@{/services}" th:object="${serviceAnnexe}" method="post" class="row g-2 mb-4">
+        <div class="col-md-5">
+            <input type="text" th:field="*{libelle}" class="form-control"
+                   placeholder="Libellé (ex : Blanchisserie)"
+                   th:classappend="${#fields.hasErrors('libelle')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{libelle}"></div>
+        </div>
+        <div class="col-md-3">
+            <input type="number" step="1" th:field="*{prix}" class="form-control"
+                   placeholder="Prix (FCFA)"
+                   th:classappend="${#fields.hasErrors('prix')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{prix}"></div>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Ajouter</button>
+        </div>
+    </form>
+
+    <table class="table table-striped align-middle">
+        <thead class="table-dark">
+        <tr><th>Service</th><th>Prix</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="s : ${services}">
+            <td th:text="${s.libelle}"></td>
+            <td th:text="${#numbers.formatDecimal(s.prix, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></td>
+            <td>
+                <form th:action="@{/services/{id}/supprimer(id=${s.id})}" method="post" class="d-inline"
+                      onsubmit="return confirm('Voulez-vous vraiment supprimer ce service ?');">
+                    <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(services)}">
+            <td colspan="3" class="text-center text-muted">Aucun service.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

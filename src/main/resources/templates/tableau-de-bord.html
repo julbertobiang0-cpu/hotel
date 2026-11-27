@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tableau de bord')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4">
+    <h2 class="mb-4">Tableau de bord</h2>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Taux d'occupation</h6>
+                    <h2 th:text="${ind.tauxOccupation} + ' %'"></h2>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar"
+                             th:style="'width: ' + ${ind.tauxOccupation} + '%'"></div>
+                    </div>
+                    <small class="text-muted"
+                           th:text="${ind.chambresOccupees} + ' occupée(s) sur ' + ${ind.totalChambres} + ' chambre(s)'"></small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Chambres libres</h6>
+                    <h2 th:text="${ind.chambresLibres}"></h2>
+                    <small class="text-muted">Prêtes à être attribuées</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Séjours en cours</h6>
+                    <h2 th:text="${ind.sejoursEnCours}"></h2>
+                    <small class="text-muted">Clients actuellement à l'hôtel</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-3">
+            <div class="card h-100 border-primary">
+                <div class="card-body">
+                    <h6 class="text-muted">Arrivées du jour</h6>
+                    <h2 th:text="${ind.arriveesDuJour}"></h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100 border-secondary">
+                <div class="card-body">
+                    <h6 class="text-muted">Départs du jour</h6>
+                    <h2 th:text="${ind.departsDuJour}"></h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100 border-success">
+                <div class="card-body">
+                    <h6 class="text-muted">Chiffre d'affaires encaissé</h6>
+                    <h4 th:text="${#numbers.formatDecimal(ind.chiffreAffaires, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100 border-warning">
+                <div class="card-body">
+                    <h6 class="text-muted">Impayés</h6>
+                    <h4 th:text="${#numbers.formatDecimal(ind.impayes, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></h4>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

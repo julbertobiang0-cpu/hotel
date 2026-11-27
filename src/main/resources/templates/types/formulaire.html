@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Type de chambre')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4" style="max-width: 600px;">
+    <h2 th:text="${typeChambre.id == null} ? 'Nouveau type de chambre' : 'Modifier le type de chambre'"></h2>
+
+    <form th:action="@{/types-chambre}" th:object="${typeChambre}" method="post">
+        <input type="hidden" th:field="*{id}">
+
+        <div class="mb-3">
+            <label class="form-label">Libellé (ex : Standard, Suite)</label>
+            <input type="text" th:field="*{libelle}" class="form-control"
+                   th:classappend="${#fields.hasErrors('libelle')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{libelle}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Capacité (nombre de personnes)</label>
+            <input type="number" th:field="*{capacite}" class="form-control"
+                   th:classappend="${#fields.hasErrors('capacite')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{capacite}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Prix de base par nuit (FCFA)</label>
+            <input type="number" step="1" th:field="*{prixBase}" class="form-control"
+                   th:classappend="${#fields.hasErrors('prixBase')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{prixBase}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <input type="text" th:field="*{description}" class="form-control">
+        </div>
+
+        <button type="submit" class="btn btn-success">Enregistrer</button>
+        <a th:href="@{/types-chambre}" class="btn btn-secondary">Annuler</a>
+    </form>
+</div>
+</body>
+</html>

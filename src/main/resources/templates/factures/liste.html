@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Factures')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4">
+    <h2>Factures</h2>
+
+    <div th:if="${succes}" class="alert alert-success" th:text="${succes}"></div>
+    <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}"></div>
+
+    <table class="table table-striped align-middle">
+        <thead class="table-dark">
+        <tr>
+            <th>Numéro</th><th>Date</th><th>Client</th><th>Chambre</th><th>Total</th><th>Reste à payer</th><th>Statut</th><th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="f : ${factures}">
+            <td th:text="${f.numero}"></td>
+            <td th:text="${#temporals.format(f.dateEmission, 'dd/MM/yyyy')}"></td>
+            <td th:text="${f.sejour.reservation.client.nom + ' ' + f.sejour.reservation.client.prenom}"></td>
+            <td th:text="${f.sejour.reservation.chambre.numero}"></td>
+            <td th:text="${#numbers.formatDecimal(f.total, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></td>
+            <td th:text="${#numbers.formatDecimal(f.resteAPayer, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></td>
+            <td>
+                <span class="badge" th:classappend="${f.statut.name() == 'PAYEE'} ? 'bg-success' : 'bg-warning text-dark'"
+                      th:text="${f.statut}"></span>
+            </td>
+            <td><a th:href="@{/factures/{id}(id=${f.id})}" class="btn btn-sm btn-info">Ouvrir</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(factures)}">
+            <td colspan="8" class="text-center text-muted">Aucune facture.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

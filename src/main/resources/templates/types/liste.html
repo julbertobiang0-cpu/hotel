@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Types de chambre')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Types de chambre</h2>
+        <a th:href="@{/types-chambre/nouveau}" class="btn btn-primary">+ Nouveau type</a>
+    </div>
+
+    <div th:if="${succes}" class="alert alert-success" th:text="${succes}"></div>
+    <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}"></div>
+
+    <table class="table table-striped align-middle">
+        <thead class="table-dark">
+        <tr>
+            <th>Libellé</th><th>Capacité</th><th>Prix de base / nuit</th><th>Description</th><th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="t : ${types}">
+            <td th:text="${t.libelle}"></td>
+            <td th:text="${t.capacite} + ' pers.'"></td>
+            <td th:text="${#numbers.formatDecimal(t.prixBase, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></td>
+            <td th:text="${t.description}"></td>
+            <td>
+                <a th:href="@{/types-chambre/{id}/modifier(id=${t.id})}" class="btn btn-sm btn-warning">Modifier</a>
+                <form th:action="@{/types-chambre/{id}/supprimer(id=${t.id})}" method="post" class="d-inline"
+                      onsubmit="return confirm('Voulez-vous vraiment supprimer ce type de chambre ?');">
+                    <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(types)}">
+            <td colspan="5" class="text-center text-muted">Aucun type de chambre.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

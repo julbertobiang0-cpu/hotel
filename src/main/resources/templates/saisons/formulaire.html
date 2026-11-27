@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Saison')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4" style="max-width: 600px;">
+    <h2 th:text="${saison.id == null} ? 'Nouvelle saison' : 'Modifier la saison'"></h2>
+
+    <form th:action="@{/saisons}" th:object="${saison}" method="post">
+        <input type="hidden" th:field="*{id}">
+
+        <div class="mb-3">
+            <label class="form-label">Nom (ex : Haute saison 2026)</label>
+            <input type="text" th:field="*{nom}" class="form-control"
+                   th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{nom}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Date de début</label>
+            <input type="date" th:field="*{dateDebut}" class="form-control"
+                   th:classappend="${#fields.hasErrors('dateDebut')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{dateDebut}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Date de fin</label>
+            <input type="date" th:field="*{dateFin}" class="form-control"
+                   th:classappend="${#fields.hasErrors('dateFin')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{dateFin}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Coefficient de prix (1.00 = tarif normal, 1.30 = +30 %)</label>
+            <input type="number" step="0.01" th:field="*{coefficient}" class="form-control"
+                   th:classappend="${#fields.hasErrors('coefficient')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{coefficient}"></div>
+        </div>
+
+        <button type="submit" class="btn btn-success">Enregistrer</button>
+        <a th:href="@{/saisons}" class="btn btn-secondary">Annuler</a>
+    </form>
+</div>
+</body>
+</html>

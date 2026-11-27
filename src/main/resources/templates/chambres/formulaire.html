@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Chambre')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4" style="max-width: 600px;">
+    <h2 th:text="${chambre.id == null} ? 'Nouvelle chambre' : 'Modifier la chambre'"></h2>
+
+    <div th:if="${#lists.isEmpty(types)}" class="alert alert-warning">
+        Aucun type de chambre n'existe. Créez d'abord un type dans le menu « Types de chambre ».
+    </div>
+
+    <form th:action="@{/chambres}" th:object="${chambre}" method="post">
+        <input type="hidden" th:field="*{id}">
+
+        <div class="mb-3">
+            <label class="form-label">Numéro de chambre</label>
+            <input type="text" th:field="*{numero}" class="form-control"
+                   th:classappend="${#fields.hasErrors('numero')} ? 'is-invalid'">
+            <div class="invalid-feedback" th:errors="*{numero}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Étage</label>
+            <input type="number" th:field="*{etage}" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Type de chambre</label>
+            <select th:field="*{typeChambre.id}" class="form-select"
+                    th:classappend="${#fields.hasErrors('typeChambre')} ? 'is-invalid'">
+                <option th:each="t : ${types}" th:value="${t.id}" th:text="${t.libelle}"></option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{typeChambre}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Statut</label>
+            <select th:field="*{statut}" class="form-select">
+                <option th:each="s : ${statuts}" th:value="${s}" th:text="${s}"></option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-success">Enregistrer</button>
+        <a th:href="@{/chambres}" class="btn btn-secondary">Annuler</a>
+    </form>
+</div>
+</body>
+</html>

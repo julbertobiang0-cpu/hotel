@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Facture')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4" style="max-width: 800px;">
+
+    <div th:if="${succes}" class="alert alert-success d-print-none" th:text="${succes}"></div>
+    <div th:if="${erreur}" class="alert alert-danger d-print-none" th:text="${erreur}"></div>
+
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <h2 class="mb-0">FACTURE</h2>
+            <h5 class="text-muted" th:text="${facture.numero}"></h5>
+        </div>
+        <div class="text-end">
+            <strong>🏨 Hôtel</strong><br>
+            Port-Gentil, Gabon<br>
+            <span th:text="'Émise le ' + ${#temporals.format(facture.dateEmission, 'dd/MM/yyyy HH:mm')}"></span><br>
+            <span class="badge" th:classappend="${facture.statut.name() == 'PAYEE'} ? 'bg-success' : 'bg-warning text-dark'"
+                  th:text="${facture.statut.name() == 'PAYEE'} ? 'PAYÉE' : 'À PAYER'"></span>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <strong>Client :</strong>
+        <span th:text="${facture.sejour.reservation.client.nom + ' ' + facture.sejour.reservation.client.prenom}"></span><br>
+        <strong>Chambre :</strong>
+        <span th:text="${facture.sejour.reservation.chambre.numero + ' (' + facture.sejour.reservation.chambre.typeChambre.libelle + ')'}"></span><br>
+        <strong>Séjour :</strong>
+        <span th:text="${#temporals.format(facture.sejour.reservation.dateArrivee, 'dd/MM/yyyy') + ' au ' + #temporals.format(facture.sejour.reservation.dateDepart, 'dd/MM/yyyy')}"></span>
+    </div>
+
+    <table class="table align-middle">
+        <thead class="table-dark">
+        <tr><th>Désignation</th><th class="text-end">Quantité</th><th class="text-end">Prix unitaire</th><th class="text-end">Montant</th></tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>Hébergement (tarifs de saison inclus)</td>
+            <td class="text-end"
+                th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(facture.sejour.reservation.dateArrivee, facture.sejour.reservation.dateDepart)} + ' nuit(s)'"></td>
+            <td class="text-end">-</td>
+            <td class="text-end" th:text="${#numbers.formatDecimal(facture.montantHebergement, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></td>
+        </tr>
+        <tr th:each="c : ${consommations}">
+            <td th:text="${c.service.libelle}"></td>
+            <td class="text-end" th:text="${c.quantite}"></td>
+            <td class="text-end" th:text="${#numbers.formatDecimal(c.prixUnitaire, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></td>
+            <td class="text-end" th:text="${#numbers.formatDecimal(c.totalLigne, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></td>
+        </tr>
+        </tbody>
+        <tfoot>
+        <tr>
+            <th colspan="3" class="text-end">Total</th>
+            <th class="text-end" th:text="${#numbers.formatDecimal(facture.total, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></th>
+        </tr>
+        <tr>
+            <td colspan="3" class="text-end">Acompte déjà versé</td>
+            <td class="text-end" th:text="'- ' + ${#numbers.formatDecimal(facture.acompteVerse, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></td>
+        </tr>
+        <tr class="table-light">
+            <th colspan="3" class="text-end">Reste à payer</th>
+            <th class="text-end" th:text="${#numbers.formatDecimal(facture.resteAPayer, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></th>
+        </tr>
+        </tfoot>
+    </table>
+
+    <div class="d-flex gap-2 d-print-none">
+        <button type="button" class="btn btn-primary" onclick="window.print()">Imprimer</button>
+        <form th:if="${facture.statut.name() == 'EMISE'}"
+              th:action="@{/factures/{id}/encaisser(id=${facture.id})}" method="post"
+              onsubmit="return confirm('Confirmer l\'encaissement du reste à payer ?');">
+            <button type="submit" class="btn btn-success">Encaisser le paiement</button>
+        </form>
+        <a th:href="@{/factures}" class="btn btn-secondary">Retour</a>
+    </div>
+</div>
+</body>
+</html>

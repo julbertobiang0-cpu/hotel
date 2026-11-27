@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nouvelle réservation')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4">
+    <h2>Nouvelle réservation</h2>
+
+    <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}"></div>
+
+    <!-- Étape 1 : recherche de disponibilité -->
+    <form th:action="@{/reservations/nouvelle}" method="get" class="row g-3 mb-4">
+        <div class="col-md-3">
+            <label class="form-label">Date d'arrivée</label>
+            <input type="date" name="arrivee" th:value="${arrivee}" class="form-control" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Date de départ</label>
+            <input type="date" name="depart" th:value="${depart}" class="form-control" required>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Personnes</label>
+            <input type="number" name="personnes" min="1" th:value="${personnes}" class="form-control" required>
+        </div>
+        <div class="col-md-3 align-self-end">
+            <button type="submit" class="btn btn-primary">Rechercher les chambres disponibles</button>
+        </div>
+    </form>
+
+    <!-- Étape 2 : choix de la chambre et du client -->
+    <div th:if="${offres != null}">
+        <div th:if="${#lists.isEmpty(offres)}" class="alert alert-warning">
+            Aucune chambre disponible pour ces dates et ce nombre de personnes.
+        </div>
+
+        <form th:if="${!#lists.isEmpty(offres)}" th:action="@{/reservations}" method="post">
+            <input type="hidden" name="arrivee" th:value="${arrivee}">
+            <input type="hidden" name="depart" th:value="${depart}">
+            <input type="hidden" name="personnes" th:value="${personnes}">
+
+            <p class="text-muted">
+                Séjour de
+                <strong th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(arrivee, depart)}"></strong>
+                nuit(s), tarifs de saison inclus.
+            </p>
+
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                <tr>
+                    <th></th><th>Chambre</th><th>Type</th><th>Capacité</th>
+                    <th>Total du séjour</th><th>Acompte (30 %)</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="o : ${offres}">
+                    <td><input type="radio" name="chambreId" th:value="${o.chambre.id}" required></td>
+                    <td th:text="${o.chambre.numero}"></td>
+                    <td th:text="${o.chambre.typeChambre.libelle}"></td>
+                    <td th:text="${o.chambre.typeChambre.capacite} + ' pers.'"></td>
+                    <td th:text="${#numbers.formatDecimal(o.montant, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></td>
+                    <td th:text="${#numbers.formatDecimal(o.acompte, 0, 'WHITESPACE', 0, 'POINT')} + ' FCFA'"></td>
+                </tr>
+                </tbody>
+            </table>
+
+            <div class="mb-3" style="max-width: 400px;">
+                <label class="form-label">Client</label>
+                <select name="clientId" class="form-select" required>
+                    <option value="">-- Choisir un client --</option>
+                    <option th:each="c : ${clients}" th:value="${c.id}"
+                            th:text="${c.nom + ' ' + c.prenom}"></option>
+                </select>
+                <div class="form-text">
+                    Client absent ? <a th:href="@{/clients/nouveau}">Le créer d'abord</a>.
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-success">Confirmer la réservation</button>
+            <a th:href="@{/reservations}" class="btn btn-secondary">Annuler</a>
+        </form>
+    </div>
+</div>
+</body>
+</html>

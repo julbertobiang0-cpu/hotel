@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Accueil')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-5">
+    <h1>Bienvenue, <span sec:authentication="name"></span></h1>
+    <p class="lead">Application de réservation et de gestion hôtelière.</p>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a sec:authorize="hasAnyRole('DIRECTEUR','RECEPTIONNISTE')" th:href="@{/reservations}" class="btn btn-primary">Réservations</a>
+        <a sec:authorize="hasAnyRole('DIRECTEUR','RECEPTIONNISTE')" th:href="@{/clients}" class="btn btn-outline-primary">Clients</a>
+        <a sec:authorize="hasAnyRole('DIRECTEUR','RECEPTIONNISTE')" th:href="@{/factures}" class="btn btn-outline-primary">Factures</a>
+        <a th:href="@{/chambres}" class="btn btn-outline-secondary">Chambres</a>
+        <a sec:authorize="hasRole('DIRECTEUR')" th:href="@{/saisons}" class="btn btn-outline-dark">Tarifs et saisons</a>
+    </div>
+</div>
+</body>
+</html>

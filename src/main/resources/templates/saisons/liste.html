@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Saisons')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Saisons tarifaires</h2>
+        <a th:href="@{/saisons/nouveau}" class="btn btn-primary">+ Nouvelle saison</a>
+    </div>
+
+    <div th:if="${succes}" class="alert alert-success" th:text="${succes}"></div>
+
+    <table class="table table-striped align-middle">
+        <thead class="table-dark">
+        <tr>
+            <th>Nom</th><th>Du</th><th>Au</th><th>Coefficient</th><th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="s : ${saisons}">
+            <td th:text="${s.nom}"></td>
+            <td th:text="${#temporals.format(s.dateDebut, 'dd/MM/yyyy')}"></td>
+            <td th:text="${#temporals.format(s.dateFin, 'dd/MM/yyyy')}"></td>
+            <td th:text="'× ' + ${#numbers.formatDecimal(s.coefficient, 1, 2)}"></td>
+            <td>
+                <a th:href="@{/saisons/{id}/modifier(id=${s.id})}" class="btn btn-sm btn-warning">Modifier</a>
+                <form th:action="@{/saisons/{id}/supprimer(id=${s.id})}" method="post" class="d-inline"
+                      onsubmit="return confirm('Voulez-vous vraiment supprimer cette saison ?');">
+                    <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(saisons)}">
+            <td colspan="5" class="text-center text-muted">Aucune saison définie.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
